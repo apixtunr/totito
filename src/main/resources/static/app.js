@@ -5,7 +5,6 @@ const statsLearned = document.getElementById('statsLearned');
 const statsRecorded = document.getElementById('statsRecorded');
 const statsSkill = document.getElementById('statsSkill');
 const newGameBtn = document.getElementById('newGameBtn');
-const refreshLearningBtn = document.getElementById('refreshLearningBtn');
 const resetLearningBtn = document.getElementById('resetLearningBtn');
 const modal = document.getElementById('modal');
 const modalYes = document.getElementById('modalYes');
@@ -44,21 +43,26 @@ function normalizeBoard(board) {
 }
 
 function renderBoard(game) {
-    boardElement.innerHTML = '';
-
     const boardValues = normalizeBoard(game.board);
+    const existingCells = boardElement.querySelectorAll('.cell');
 
-    boardValues.forEach((value, index) => {
-        const cellButton = document.createElement('button');
-        cellButton.className = 'cell';
-        cellButton.type = 'button';
-        cellButton.textContent = symbolView(value);
-
-        const blocked = value !== '-' || !game.humanTurn || isGameFinished(game.status);
-        cellButton.disabled = blocked;
-        cellButton.addEventListener('click', () => playMove(index));
-        boardElement.appendChild(cellButton);
-    });
+    if (existingCells.length === boardValues.length) {
+        boardValues.forEach((value, index) => {
+            existingCells[index].textContent = symbolView(value);
+            existingCells[index].disabled = value !== '-' || !game.humanTurn || isGameFinished(game.status);
+        });
+    } else {
+        boardElement.innerHTML = '';
+        boardValues.forEach((value, index) => {
+            const cellButton = document.createElement('button');
+            cellButton.className = 'cell';
+            cellButton.type = 'button';
+            cellButton.textContent = symbolView(value);
+            cellButton.disabled = value !== '-' || !game.humanTurn || isGameFinished(game.status);
+            cellButton.addEventListener('click', () => playMove(index));
+            boardElement.appendChild(cellButton);
+        });
+    }
 }
 
 function renderStatus(game) {
@@ -75,27 +79,14 @@ async function updateStatsDisplay(data) {
     statsSkill.textContent = skillLevel + '%';
 }
 
-async function loadLearning() {
-    refreshLearningBtn.disabled = true;
-    const originalButtonText = refreshLearningBtn.textContent;
-    refreshLearningBtn.textContent = '⏳ Cargando...';
-
+async function loadLearningSilent() {
     try {
         const response = await apiFetch('/api/game/learning');
-        if (!response.ok) {
-            throw new Error('No se pudo obtener el aprendizaje.');
+        if (response.ok) {
+            const data = await response.json();
+            updateStatsDisplay(data);
         }
-
-        const data = await response.json();
-        await updateStatsDisplay(data);
-        statusElement.textContent = '✓ Estadísticas actualizadas';
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'Error desconocido.';
-        statusElement.textContent = `✗ Error: ${message}`;
-    } finally {
-        refreshLearningBtn.disabled = false;
-        refreshLearningBtn.textContent = originalButtonText;
-    }
+    } catch (_) { /* silencioso */ }
 }
 
 async function newGame() {
@@ -106,7 +97,7 @@ async function newGame() {
     currentGame = await response.json();
     renderBoard(currentGame);
     renderStatus(currentGame);
-    await loadLearning();
+    loadLearningSilent();
 }
 
 async function playMove(index) {
@@ -125,7 +116,7 @@ async function playMove(index) {
     currentGame = await response.json();
     renderBoard(currentGame);
     renderStatus(currentGame);
-    await loadLearning();
+    loadLearningSilent();
 }
 
 function showResetModal() {
@@ -163,7 +154,6 @@ async function confirmReset() {
 }
 
 newGameBtn.addEventListener('click', newGame);
-refreshLearningBtn.addEventListener('click', loadLearning);
 resetLearningBtn.addEventListener('click', showResetModal);
 modalYes.addEventListener('click', confirmReset);
 modalNo.addEventListener('click', hideResetModal);

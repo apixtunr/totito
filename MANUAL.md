@@ -25,8 +25,8 @@ Abrir en navegador:
 - El humano usa `X`.
 - La IA usa `O`.
 - Haz clic en una casilla para jugar tu turno.
+- Las estadisticas de aprendizaje (estados aprendidos, jugadas registradas y habilidad IA) se muestran en el tablero y se actualizan automaticamente despues de cada jugada.
 - Boton `Nueva partida`: reinicia tablero.
-- Boton `Actualizar aprendizaje`: muestra estadisticas de aprendizaje.
 - Boton `Reiniciar memoria IA`: borra lo aprendido y vuelve a nivel inicial.
 
 ## 5. Como aprende la IA
