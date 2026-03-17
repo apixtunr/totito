@@ -1,0 +1,177 @@
+:root {
+    color-scheme: light dark;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #f2f4f8;
+}
+
+.container {
+    width: min(92vw, 430px);
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+.subtitle {
+    margin: 0 0 16px;
+    text-align: center;
+    color: #5a6170;
+    font-size: 0.95rem;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.cell {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 10px;
+    font-size: 2rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: #e8edf5;
+    color: #1f2937;
+}
+
+.cell:disabled {
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+.status-panel {
+    margin-bottom: 14px;
+    text-align: center;
+}
+
+.status {
+    margin: 0;
+    font-weight: bold;
+    min-height: 20px;
+}
+
+.stats-panel {
+    background: #f0f4f9;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-left: 4px solid #2563eb;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0;
+    font-size: 0.95rem;
+}
+
+.stat-label {
+    color: #4b5563;
+    font-weight: 500;
+}
+
+.stat-value {
+    color: #1f2937;
+    font-weight: bold;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    place-items: center;
+}
+
+.modal.show {
+    display: grid;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    max-width: 320px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+#modalMessage {
+    margin: 0 0 16px;
+    font-size: 1.05rem;
+    font-weight: 500;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-confirm,
+.btn-cancel {
+    flex: 1;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-confirm {
+    background: #dc2626;
+    color: white;
+}
+
+.btn-confirm:hover {
+    background: #b91c1c;
+}
+
+.btn-cancel {
+    background: #e5e7eb;
+    color: #1f2937;
+}
+
+.btn-cancel:hover {
+    background: #d1d5db;
+}
+
+button {
+    flex: 1 1 120px;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+}
+
+button:hover {
+    filter: brightness(0.95);
+}

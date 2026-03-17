@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Totito Inteligente</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Totito / 3 Rayas</h1>
+    <p class="subtitle">Juegas con X. La IA usa O y aprende tus patrones.</p>
+
+    <div id="board" class="board" aria-label="Tablero de Totito"></div>
+
+    <div class="status-panel">
+        <p id="status" class="status">Cargando...</p>
+    </div>
+
+    <div class="stats-panel" id="statsPanel">
+        <div class="stat-item">
+            <span class="stat-label">Estados aprendidos:</span>
+            <span class="stat-value" id="statsLearned">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Jugadas registradas:</span>
+            <span class="stat-value" id="statsRecorded">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Habilidad IA:</span>
+            <span class="stat-value" id="statsSkill">0%</span>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button id="newGameBtn" type="button">Nueva partida</button>
+        <button id="refreshLearningBtn" type="button">📊 Ver estadísticas</button>
+        <button id="resetLearningBtn" type="button">🔄 Reiniciar IA</button>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <p id="modalMessage">¿Reiniciar la memoria de la IA?</p>
+            <div class="modal-actions">
+                <button id="modalYes" type="button" class="btn-confirm">Sí, reiniciar</button>
+                <button id="modalNo" type="button" class="btn-cancel">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
