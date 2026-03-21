@@ -7,6 +7,16 @@ import java.util.List;
 import java.util.OptionalInt;
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * Servicio de inteligencia artificial del Totito.
+ * Decide la mejor jugada según el nivel de habilidad de la IA,
+ * que crece conforme acumula experiencia observando al humano.
+ *
+ * Etapas de habilidad:
+ *   - Inicial (< 35%): jugadas aleatorias/exploratorias
+ *   - Media (35%-75%): combinación de patrones aprendidos + heurísticas
+ *   - Avanzada (> 75%): algoritmo minimax con ajustes por aprendizaje
+ */
 @Service
 public class TotitoAiService {
 
@@ -20,6 +30,10 @@ public class TotitoAiService {
         this.learningMemoryService = learningMemoryService;
     }
 
+    /**
+     * Elige la mejor jugada disponible para la IA.
+     * La estrategia depende del nivel de habilidad acumulado.
+     */
     public int chooseMove(char[] board) {
         List<Integer> availableMoves = getAvailableMoves(board);
         if (availableMoves.isEmpty()) {
@@ -55,6 +69,8 @@ public class TotitoAiService {
         }
 
         // Etapa avanzada: minimax + ajuste por patrones aprendidos.
+        // Evalúa cada jugada posible con minimax y penaliza aquellas
+        // donde el humano probablemente respondería con una jugada ganadora.
         int bestScore = Integer.MIN_VALUE;
         List<Integer> bestMoves = new ArrayList<>();
 
@@ -62,6 +78,8 @@ public class TotitoAiService {
             board[move] = AI;
             int score = minimax(board, false, 0);
 
+            // Consultar patrones aprendidos: si el humano suele responder
+            // con una jugada ganadora en este estado, penalizar este movimiento
             String futureState = boardToState(board);
             List<Integer> futureAvailable = getAvailableMoves(board);
             OptionalInt predictedHuman = learningMemoryService.predictMostLikelyHumanMove(futureState, futureAvailable);
@@ -84,6 +102,8 @@ public class TotitoAiService {
             return bestMoves.getFirst();
         }
 
+        // Si hay empate entre varias jugadas, elegir la más segura:
+        // la que tiene menor riesgo de que el humano gane en el siguiente turno
         int safestMove = bestMoves.getFirst();
         int lowestRisk = Integer.MAX_VALUE;
         for (int move : bestMoves) {
@@ -103,12 +123,21 @@ public class TotitoAiService {
         return safestMove;
     }
 
+    /**
+     * Calcula el nivel de habilidad de la IA (0.0 a 1.0).
+     * Se basa en la cantidad total de jugadas humanas registradas.
+     * Con 120 jugadas registradas la IA alcanza su máximo nivel.
+     */
     private double getSkillLevel() {
-        // Escala 0..1 en función de la cantidad de jugadas humanas registradas.
         int totalMoves = learningMemoryService.totalRecordedMoves();
         return Math.min(1.0, totalMoves / 120.0);
     }
 
+    /**
+     * Decide si la IA debe usar un movimiento táctico (ganar o bloquear).
+     * Con poca experiencia, la IA a veces "no ve" la jugada obvia.
+     * Conforme sube el nivel, es más probable que la detecte.
+     */
     private boolean shouldUseTacticalMove(double skillLevel, double minSkillToStart) {
         if (skillLevel <= 0.0) {
             return false;
@@ -119,11 +148,13 @@ public class TotitoAiService {
         return ThreadLocalRandom.current().nextDouble() < (0.55 + (0.45 * skillLevel));
     }
 
+    /** Elige una casilla al azar de las disponibles (etapa exploratoria) */
     private int chooseExploratoryMove(List<Integer> availableMoves) {
         int randomIndex = ThreadLocalRandom.current().nextInt(availableMoves.size());
         return availableMoves.get(randomIndex);
     }
 
+    /** Intenta elegir la casilla que el humano más suele jugar en este estado (etapa media) */
     private int chooseLearningDrivenMove(char[] board) {
         OptionalInt learned = learningMemoryService.predictMostLikelyHumanMove(boardToState(board), getAvailableMoves(board));
         if (learned.isEmpty()) {
@@ -132,21 +163,31 @@ public class TotitoAiService {
         return learned.getAsInt();
     }
 
+    /**
+     * Heurística posicional: prioriza el centro (posición 4),
+     * luego las esquinas, y si no hay nada mejor, elige al azar.
+     */
     private int chooseHeuristicMove(char[] board, List<Integer> availableMoves) {
         if (availableMoves.contains(4)) {
-            return 4;
+            return 4; // Centro: posición más fuerte
         }
 
         int[] corners = {0, 2, 6, 8};
         for (int corner : corners) {
             if (board[corner] == EMPTY) {
-                return corner;
+                return corner; // Esquinas: segunda mejor opción
             }
         }
 
         return chooseExploratoryMove(availableMoves);
     }
 
+    /**
+     * Algoritmo Minimax: simula todas las jugadas posibles alternando turnos.
+     * La IA maximiza su puntaje y asume que el humano minimiza.
+     * Puntuación: +10 si gana la IA, -10 si gana el humano, 0 empate.
+     * Resta profundidad para preferir ganar en menos turnos.
+     */
     private int minimax(char[] board, boolean isMaximizing, int depth) {
         if (hasWinner(board, AI)) {
             return 10 - depth;
@@ -177,7 +218,16 @@ public class TotitoAiService {
         return best;
     }
 
+    /** Verifica si el símbolo dado tiene una línea completa (3 en raya) */
     public boolean hasWinner(char[] board, char symbol) {
+        return getWinningLine(board, symbol) != null;
+    }
+
+    /**
+     * Busca y retorna las 3 posiciones de la línea ganadora.
+     * Retorna null si no hay línea completa para ese símbolo.
+     */
+    public int[] getWinningLine(char[] board, char symbol) {
         int[][] lines = {
                 {0, 1, 2}, {3, 4, 5}, {6, 7, 8},
                 {0, 3, 6}, {1, 4, 7}, {2, 5, 8},
@@ -186,12 +236,13 @@ public class TotitoAiService {
 
         for (int[] line : lines) {
             if (board[line[0]] == symbol && board[line[1]] == symbol && board[line[2]] == symbol) {
-                return true;
+                return line;
             }
         }
-        return false;
+        return null;
     }
 
+    /** Verifica si hay empate (tablero lleno sin ganador) */
     public boolean isDraw(char[] board) {
         if (hasWinner(board, HUMAN) || hasWinner(board, AI)) {
             return false;
@@ -204,10 +255,12 @@ public class TotitoAiService {
         return true;
     }
 
+    /** Convierte el tablero a string para usarlo como clave en el mapa de aprendizaje */
     public String boardToState(char[] board) {
         return new String(board);
     }
 
+    /** Busca si hay una casilla donde el símbolo dado puede ganar de inmediato */
     private int findImmediateWinningMove(char[] board, char symbol) {
         for (int move : getAvailableMoves(board)) {
             if (isWinningMove(board, move, symbol)) {
@@ -217,6 +270,7 @@ public class TotitoAiService {
         return -1;
     }
 
+    /** Simula colocar el símbolo en la posición y verifica si eso genera una victoria */
     private boolean isWinningMove(char[] board, int move, char symbol) {
         char original = board[move];
         board[move] = symbol;
@@ -225,6 +279,7 @@ public class TotitoAiService {
         return wins;
     }
 
+    /** Retorna la lista de posiciones vacías (jugadas disponibles) */
     private List<Integer> getAvailableMoves(char[] board) {
         List<Integer> moves = new ArrayList<>();
         for (int i = 0; i < board.length; i++) {

@@ -8,16 +8,21 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Servicio principal del juego. Maneja el estado de la partida,
+ * procesa los turnos del usuario y la IA y contiene la lógica del aprendizaje de la IA.
+ */
 @Service
 public class GameService {
 
-    private static final char HUMAN = 'X';
-    private static final char AI = 'O';
-    private static final char EMPTY = '-';
+    private static final char HUMAN = 'X';   // Símbolo del jugador usuario
+    private static final char AI = 'O';      // Símbolo de la IA
+    private static final char EMPTY = '-';   // Casilla vacía
 
     private final TotitoAiService aiService;
     private final LearningMemoryService learningMemoryService;
 
+    // Estado de la partida actual, se reinicia coon una nueva partida
     private char[] board = createEmptyBoard();
     private GameStatus status = GameStatus.IN_PROGRESS;
     private boolean humanTurn = true;
@@ -28,6 +33,7 @@ public class GameService {
         this.learningMemoryService = learningMemoryService;
     }
 
+    /** Reinicia el tablero y crea una nueva partida */
     public synchronized GameSnapshot newGame() {
         board = createEmptyBoard();
         status = GameStatus.IN_PROGRESS;
@@ -36,6 +42,11 @@ public class GameService {
         return snapshot("Tu turno");
     }
 
+    /**
+     * Procesa la jugada del usuario y luego ejecuta la respuesta de la IA.
+     * Valida que la jugada sea válida, registra el patrón para aprendizaje,
+     * verifica si alguien ganó o si hay empate, y luego deja que la IA juegue.
+     */
     public synchronized GameSnapshot humanMove(int index) {
         if (status != GameStatus.IN_PROGRESS) {
             return snapshot("La partida terminó. Presiona 'Nueva partida'.");
@@ -50,8 +61,10 @@ public class GameService {
             return snapshot("Casilla ocupada.");
         }
 
+        // Guardar el estado del tablero ANTES de la jugada para el aprendizaje
         String stateBeforeHuman = aiService.boardToState(board);
         board[index] = HUMAN;
+        // Registrar qué posición eligió el usuario en este estado (para que la IA aprenda)
         learningMemoryService.recordHumanMove(stateBeforeHuman, index);
 
         if (aiService.hasWinner(board, HUMAN)) {
@@ -65,6 +78,7 @@ public class GameService {
             return snapshot("Empate.");
         }
 
+        // Turno de la IA: elige su mejor jugada según su nivel de habilidad
         humanTurn = false;
         aiLastMove = aiService.chooseMove(board);
         if (aiLastMove >= 0) {
@@ -84,6 +98,7 @@ public class GameService {
         return snapshot("Tu turno");
     }
 
+    /** Retorna las estadísticas actuales de aprendizaje de la IA */
     public synchronized Map<String, Object> learningStats() {
         Map<String, Object> response = new HashMap<>();
         int learnedStates = learningMemoryService.learnedStatesCount();
@@ -95,6 +110,7 @@ public class GameService {
         return response;
     }
 
+    /** Borra toda la memoria aprendida y reinicia las estadísticas a cero */
     public synchronized Map<String, Object> resetLearning() {
         learningMemoryService.resetLearning();
         Map<String, Object> response = new HashMap<>();
@@ -105,8 +121,15 @@ public class GameService {
         return response;
     }
 
+    /** Crea una instantánea del estado actual, incluyendo la línea ganadora si la hay */
     private GameSnapshot snapshot(String message) {
-        return new GameSnapshot(Arrays.copyOf(board, board.length), humanTurn, status, message, aiLastMove);
+        int[] winLine = null;
+        if (status == GameStatus.HUMAN_WIN) {
+            winLine = aiService.getWinningLine(board, HUMAN);
+        } else if (status == GameStatus.AI_WIN) {
+            winLine = aiService.getWinningLine(board, AI);
+        }
+        return new GameSnapshot(Arrays.copyOf(board, board.length), humanTurn, status, message, aiLastMove, winLine);
     }
 
     private static char[] createEmptyBoard() {

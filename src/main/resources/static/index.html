@@ -7,16 +7,34 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<!-- Contenedor principal de la aplicación -->
 <div class="container">
+    <!-- Título y descripción del juego -->
     <h1>Totito / 3 Rayas</h1>
-    <p class="subtitle">Juegas con X. La IA usa O y aprende tus patrones.</p>
 
-    <div id="board" class="board" aria-label="Tablero de Totito"></div>
+    <!-- Contenedor del tablero con la línea ganadora superpuesta -->
+    <div class="board-wrapper">
+        <div id="board" class="board" aria-label="Tablero de Totito"></div>
+        <!-- SVG para dibujar la línea que cruza las casillas ganadoras -->
+        <svg id="winLineOverlay" class="win-line-overlay" viewBox="0 0 300 300" preserveAspectRatio="none">
+            <line id="winLineSvg" class="win-line" x1="0" y1="0" x2="0" y2="0" />
+        </svg>
+    </div>
 
+    <!-- Modal de resultado: aparece 2 segundos al terminar la partida -->
+    <div id="resultModal" class="result-modal">
+        <div id="resultModalContent" class="result-modal-content">
+            <span id="resultIcon" class="result-icon"></span>
+            <span id="resultText" class="result-text"></span>
+        </div>
+    </div>
+
+    <!-- Texto de estado del juego ("Tu turno", "Empate", etc.) -->
     <div class="status-panel">
         <p id="status" class="status">Cargando...</p>
     </div>
 
+    <!-- Panel de estadísticas de aprendizaje de la IA -->
     <div class="stats-panel" id="statsPanel">
         <div class="stat-item">
             <span class="stat-label">Estados aprendidos:</span>
@@ -32,11 +50,21 @@
         </div>
     </div>
 
+    <!-- Botones de acción -->
     <div class="actions">
         <button id="newGameBtn" type="button">Nueva partida</button>
         <button id="resetLearningBtn" type="button">🔄 Reiniciar IA</button>
     </div>
 
+    <!-- Tarjeta de créditos del autor -->
+    <div class="credits-card">
+        <p class="credits-title">Créditos</p>
+        <p class="credits-author">Desarrollado por <strong>Álvaro Pixtún</strong></p>
+        <p class="credits-detail">Proyecto Totito Inteligente</p>
+        <p class="credits-detail">Curso: Inteligencia Artificial</p>
+    </div>
+
+    <!-- Modal de confirmación para reiniciar la memoria de la IA -->
     <div id="modal" class="modal">
         <div class="modal-content">
             <p id="modalMessage">¿Reiniciar la memoria de la IA?</p>
